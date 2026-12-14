@@ -4,13 +4,11 @@ import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { ScrollProgress } from '../ui/ScrollProgress';
 import { AIChatbot } from '../chat/AIChatbot';
-import { MicroSlats } from '../ui/MicroSlats';
 import { CookieBanner } from '../ui/CookieBanner';
-import { useTheme } from '../../context/ThemeContext';
+import { BackButton } from '../ui/BackButton';
 
 export const Layout: React.FC = () => {
   const { pathname, hash } = useLocation();
-  const { theme } = useTheme();
 
   useEffect(() => {
     if (hash) {
@@ -29,42 +27,19 @@ export const Layout: React.FC = () => {
     }
   }, [pathname, hash]);
 
-  const isDark = theme === 'dark';
-
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#070B14] text-slate-900 dark:text-white selection:bg-brand-orange-500 selection:text-white relative">
-      {/* Site-wide MicroSlats Interactive Background */}
-      <div
-        className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-35 dark:opacity-45 transition-opacity duration-300"
-        aria-hidden="true"
-      >
-        <MicroSlats
-          preset="swell"
-          color={isDark ? '#334155' : '#CBD5E1'}
-          glintColor={isDark ? '#EA580C' : '#F97316'}
-          backgroundColor="transparent"
-          slatWidth={10}
-          slatHeight={26}
-          gap={3}
-          roundness={0.75}
-          interactive={true}
-          cursorStrength={1.2}
-          cursorSize={44}
-          swirl={0.1}
-          trail={1.4}
-          lean={0.2}
-          intro={true}
-          introDuration={1.2}
-          className="w-full h-full"
-        />
-      </div>
-
+    <div className="min-h-screen flex flex-col bg-[#F3F2EF] dark:bg-[#070B14] text-slate-900 dark:text-white selection:bg-brand-orange-500 selection:text-white relative">
       <ScrollProgress />
       <Navbar />
-      <main className="flex-1 pb-12 sm:pb-0 relative z-10">
+      <main className="flex-1 relative z-10">
+        {/* The navbar floats over the home hero; other pages get a charcoal strip to sit on */}
+        {pathname !== '/' && (
+          <div aria-hidden="true" className="relative h-24 sm:h-28 bg-ink grain border-b border-white/5" />
+        )}
         <Outlet />
       </main>
       <Footer />
+      <BackButton />
       <AIChatbot />
       <CookieBanner />
     </div>

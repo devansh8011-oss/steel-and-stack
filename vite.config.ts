@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import fs from 'fs';
 import type { IncomingMessage, ServerResponse } from 'http';
+import { CORTEX_SYSTEM_PROMPT, CORTEX_CONTACT_LINE } from './api/_cortexPrompt';
 
 // Helper to reliably read fresh values from project .env file before falling back to system env
 function getLocalEnvKey(keyName: string, fallbackEnv: Record<string, string>): string {
@@ -186,27 +187,6 @@ function groqChatApiPlugin() {
               return;
             }
 
-            const SYSTEM_PROMPT = `You are Cortex, the Steel & Stack AI Engineering Assistant, representing Steel & Stack—an elite web, software, and hardware engineering studio.
-Your mission is to inform prospective clients about Steel & Stack's capabilities, engineering philosophy, and sprint roadmap.
-
-ABOUT STEEL & STACK:
-- Studio: Steel & Stack Engineering Studio
-- Official Tagline: "Engineering the Future of Tech"
-- Website: https://steelandstack.com
-- Direct Email: contact@steelandstack.com
-- Direct Phone & WhatsApp: +91 73031 77088
-- Delivery Scope: Serving ambitious companies across Pan-India & Worldwide
-
-CORE CAPABILITIES & DISCIPLINES:
-1. High-Converting Web Platforms (React 19, sub-second LCP, 100/100 Lighthouse)
-2. Custom Web Applications & SaaS MVPs (PostgreSQL, Supabase, role-based auth, zero lock-in)
-3. Connected IoT & Hardware Lab (ESP32-S3, FreeRTOS C++, TMC2209 kinematics, LiDAR SLAM, custom PCBs)
-
-COMMUNICATION & SANITIZATION GUIDELINES:
-- CRITICAL: NEVER use asterisks or stars anywhere in your responses (no bold, italic, or bullet asterisks).
-- Keep answers concise, authoritative, professional, and technical yet accessible.
-- MANDATORY CLOSING DIRECTIVE: At the end of EVERY response, explicitly invite the user to contact the Steel & Stack team directly at contact@steelandstack.com or visit the contact section on the website to scope their project with our senior engineers.`;
-
             const recentMessages = messages.slice(-8).map((m: any) => ({
               role: m.role === 'assistant' ? 'assistant' : 'user',
               content: String(m.content || '').slice(0, 3000),
@@ -236,10 +216,10 @@ COMMUNICATION & SANITIZATION GUIDELINES:
                   body: JSON.stringify({
                     model,
                     messages: [
-                      { role: 'system', content: SYSTEM_PROMPT },
+                      { role: 'system', content: CORTEX_SYSTEM_PROMPT },
                       ...recentMessages,
                     ],
-                    temperature: 0.6,
+                    temperature: 0.4,
                     max_tokens: 500,
                   }),
                 });
@@ -264,8 +244,9 @@ COMMUNICATION & SANITIZATION GUIDELINES:
               return;
             }
 
-            if (!reply.toLowerCase().includes('contact@steelandstack.com') && !reply.toLowerCase().includes('contact section')) {
-              reply += `\n\nFor direct consulting with our senior engineers, feel free to contact us at contact@steelandstack.com or via the contact section on our website!`;
+            const lower = reply.toLowerCase();
+            if (!lower.includes('contact@steelandstack.com') && !lower.includes('contact form') && !lower.includes('contact section')) {
+              reply += `\n\n${CORTEX_CONTACT_LINE}`;
             }
 
             res.statusCode = 200;

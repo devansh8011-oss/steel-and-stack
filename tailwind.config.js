@@ -33,6 +33,27 @@ export default {
         mono: ['JetBrains Mono', 'Fira Code', 'Courier New', 'monospace'],
         display: ['Space Grotesk', 'Inter', 'sans-serif'],
       },
+      keyframes: {
+        'float-slow': {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0)' },
+          '50%': { transform: 'translate3d(0, -14px, 0)' },
+        },
+        'drift': {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0) scale(1)' },
+          '33%': { transform: 'translate3d(40px, -30px, 0) scale(1.08)' },
+          '66%': { transform: 'translate3d(-30px, 20px, 0) scale(0.95)' },
+        },
+        'shine': {
+          '0%': { transform: 'translateX(-120%) skewX(-20deg)' },
+          '100%': { transform: 'translateX(220%) skewX(-20deg)' },
+        },
+      },
+      animation: {
+        'float-slow': 'float-slow 7s ease-in-out infinite',
+        'drift': 'drift 18s ease-in-out infinite',
+        'drift-slow': 'drift 26s ease-in-out infinite reverse',
+        'shine': 'shine 1.1s ease-out',
+      },
       boxShadow: {
         'orange-sm': '0 2px 8px -1px rgba(234, 88, 12, 0.15)',
         'orange-md': '0 8px 24px -4px rgba(234, 88, 12, 0.25)',

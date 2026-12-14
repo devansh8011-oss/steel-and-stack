@@ -22,7 +22,7 @@ export const AIChatbot: React.FC = () => {
     {
       role: 'assistant',
       content:
-        "Hello! I am Cortex, the Steel & Stack assistant. We build lightning-fast websites, custom business software, and smart connected hardware with 100% complete ownership in your hands.\n\nHow can I help you today? Feel free to ask about our services, timelines, pricing, or how we work!",
+        "Hi, I'm Cortex. I can help with questions about websites, apps, devices, prices or timelines. What are you looking for?",
     },
   ]);
 

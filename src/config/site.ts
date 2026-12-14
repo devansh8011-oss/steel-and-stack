@@ -106,7 +106,9 @@ export const SITE_CONFIG = {
       category: "Personal Portfolio & Interactive Web",
       oneLiner:
         "Bespoke interactive portfolio website crafted for the studio founder, featuring atmospheric motion design, editorial typography, and ultra-fast performance.",
-      image: "/works/steelcircuits.jpg",
+      image: "/works/steelcircuits.webp",
+      imageAlt: "Steel Circuits portfolio site with bold editorial headline over a dark animated grid",
+      imageSize: [1024, 507],
       url: "https://steelcircuits.com",
       tags: ["Portfolio", "Interactive UI", "Editorial Design"],
     },
@@ -116,7 +118,21 @@ export const SITE_CONFIG = {
       category: "Artisanal Bakery & D2C Brand",
       oneLiner:
         "Charming digital storefront and artisanal dessert platform built for a boutique bakery brand, featuring seamless custom ordering and menu discovery.",
-      image: "/works/cocoadotts.png",
+      image: "/works/cocoadotts.webp",
+      imageAlt: "Cocoadotts bakery homepage with brown logo, tagline and menu highlights on a cream background",
+      imageSize: [976, 639],
+      // Branded cover shown instead of the screenshot
+      cover: {
+        kind: "bakery",
+        background: "#FAF6EA",
+        ink: "#4E240C",
+        mark: "/works/covers/cocoadotts-mark.webp",
+        name: "Cocoadotts",
+        kicker: "Artisan cakes & desserts",
+        tagline: "Small-batch desserts, made exclusively for you",
+        badge: "Women-owned artisan bakery",
+        chips: ["Burnt Basque", "Fudge Brownies", "Gooey Cookies", "Classic Tiramisu"],
+      },
       url: "https://cocoadotts.com",
       tags: ["Bakery Brand", "Custom Cakes", "D2C Ordering"],
     },
@@ -126,7 +142,22 @@ export const SITE_CONFIG = {
       category: "Freight & Supply Chain Network",
       oneLiner:
         "Pan-India freight network website designed for instant freight quotes, fleet management showcase, and high-conversion logistics onboarding across 650+ pin codes.",
-      image: "/works/shipmate-logistics.jpg",
+      image: "/works/shipmate-logistics.webp",
+      imageAlt: "Shipmate Logistics homepage with a highway photo, freight headline and Get a Freight Quote button",
+      imageSize: [976, 639],
+      // Branded cover shown instead of the screenshot
+      cover: {
+        kind: "freight",
+        mark: "/works/covers/shipmate-mark.webp",
+        name: "Shipmate",
+        kicker: "Logistics",
+        badge: "Pan-India freight network",
+        headline: "Freight that arrives on schedule, every time.",
+        stats: [
+          { value: 650, suffix: "+", label: "Pin codes served" },
+          { value: 99, suffix: "%", label: "On-time record" },
+        ],
+      },
       url: "https://shipmatelogistics.in",
       tags: ["Pan-India Freight", "Instant Quotes", "Fleet Tracking"],
     },

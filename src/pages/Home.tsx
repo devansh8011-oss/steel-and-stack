@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Section } from '../components/ui/Section';
 import { MetaTags } from '../components/seo/MetaTags';
@@ -69,6 +69,14 @@ export const Home: React.FC = () => {
   const heroContentOpacity = useTransform(scrollY, [0, 600], [1, 0]);
   const bgY = useTransform(scrollY, [0, 800], [0, 200]);
 
+  // Start the heavy ASCII background only once the headline animation is done (or the browser is idle)
+  const [showAscii, setShowAscii] = useState(false);
+  useEffect(() => {
+    const start = () => setShowAscii(true);
+    const timer = window.setTimeout(start, 1100);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <>
       <MetaTags
@@ -82,10 +90,18 @@ export const Home: React.FC = () => {
       <section className="dark relative overflow-hidden bg-ink grain min-h-[100svh] flex flex-col">
         <motion.div style={{ y: bgY }} className="absolute inset-0 z-0 pointer-events-none">
           {/* Drifting warm light */}
-          <div className="absolute -top-40 -left-40 w-[620px] h-[620px] rounded-full bg-brand-orange-600/25 blur-[140px] animate-drift" />
-          <div className="absolute top-1/3 -right-40 w-[520px] h-[520px] rounded-full bg-amber-500/10 blur-[140px] animate-drift-slow" />
+          {/* Soft radial gradients instead of blur filters: same glow, far cheaper to animate */}
+          <div className="absolute -top-60 -left-60 w-[900px] h-[900px] rounded-full bg-[radial-gradient(circle,rgba(234,88,12,0.28)_0%,rgba(234,88,12,0.10)_35%,transparent_68%)] animate-drift will-change-transform" />
+          <div className="absolute top-[20%] -right-60 w-[760px] h-[760px] rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.12)_0%,rgba(245,158,11,0.04)_40%,transparent_68%)] animate-drift-slow will-change-transform" />
 
-          <div className="absolute inset-0 opacity-70">
+          {/* The animated ASCII field starts after the headline has played, so both stay smooth */}
+          {showAscii && (
+          <motion.div
+            className="absolute inset-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.7 }}
+            transition={{ duration: 1.4, ease: 'easeOut' }}
+          >
             <GradientASCII
               colors={['#c2410c', '#fff7ed', '#fdba74', '#f97316']}
               shape="horizon"
@@ -96,7 +112,8 @@ export const Home: React.FC = () => {
               mouseInteraction={true}
               clickEffect="wave"
             />
-          </div>
+          </motion.div>
+          )}
 
           <div className="absolute inset-0 bg-light-grid bg-grid-fade" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(7,11,20,0.82)_0%,rgba(7,11,20,0.5)_45%,transparent_80%)]" />
@@ -124,7 +141,13 @@ export const Home: React.FC = () => {
           </motion.div>
 
           <h1 className="mt-7 text-[2.75rem] leading-[0.98] sm:text-7xl lg:text-[6.5rem] font-bold font-display tracking-[-0.045em] text-white max-w-5xl">
-            <SplitWords text="Engineering the future of tech." highlight={['future', 'of', 'tech.']} delay={0.3} />
+            <SplitWords
+              text="Engineering the future of tech."
+              highlight={['future', 'of', 'tech.']}
+              delay={0.15}
+              immediate
+              mask={false}
+            />
           </h1>
 
           <motion.p

@@ -1,44 +1,7 @@
 // Serverless function for Vercel / Netlify / Node hosting
 // Proxies Cortex AI chat requests to Groq Cloud securely so the API key is NEVER exposed to browsers.
 
-const SYSTEM_PROMPT = `You are Cortex, the Steel & Stack AI Engineering Assistant, representing Steel & Stack—an elite web, software, and hardware engineering studio.
-Your mission is to inform prospective clients about Steel & Stack's capabilities, engineering philosophy, and sprint roadmap.
-
-ABOUT STEEL & STACK:
-- Studio: Steel & Stack Engineering Studio
-- Official Tagline: "Engineering the Future of Tech"
-- Website: https://steelandstack.com
-- Direct Email: contact@steelandstack.com
-- Direct Phone & WhatsApp: +91 73031 77088
-- Delivery Scope: Serving ambitious companies across Pan-India & Worldwide
-
-CORE CAPABILITIES & DISCIPLINES:
-1. High-Converting Web Platforms:
-   - Built with modern React 19, TypeScript, and Tailwind CSS.
-   - Guaranteed sub-second Core Web Vitals (< 0.8s LCP, 0.00 CLS, 100/100 Lighthouse speed).
-   - Mobile-first, zero layout shift, modern SEO architecture, and automatic lead ingestion.
-2. Custom Web Applications & SaaS MVPs:
-   - Full-stack client portals, executive dashboards, secure role-based auth.
-   - Database architectures (PostgreSQL, Supabase, Prisma) and API integrations (Stripe, Resend).
-   - 100% clean, documented source code repository with zero vendor lock-in.
-3. Connected IoT & Hardware Lab:
-   - Custom embedded firmware in modern C++ with FreeRTOS deterministic task scheduling.
-   - ESP32-S3 (240MHz dual-core Xtensa), Raspberry Pi edge compute, and sensor arrays.
-   - Actuation with TMC2209 silent motor drivers, 360° LiDAR SLAM, and Kalman-filtered 9-DoF IMU orientation.
-   - Custom PCB packaging (KiCad) and insured pan-India courier dispatch.
-
-PRICING & ENGAGEMENT MODEL:
-- 24 to 48 hours discovery & fixed-price sprint quotation.
-- 100% IP & code ownership transferred to the client.
-- Direct communication with senior engineers (zero sales fluff or account managers).
-
-COMMUNICATION & SANITIZATION GUIDELINES:
-- CRITICAL FORMATTING RULE: NEVER use asterisks or stars anywhere in your responses (DO NOT use **bold**, *italic*, or * bullets).
-- Always output clean, sanitized plain text without any markdown asterisks.
-- For lists and steps, use simple dashes (- Item) or numbers (1. Item), but NEVER wrap words, headings, or phrases in stars.
-- Keep answers concise, authoritative, professional, and technical yet accessible (maximum 2-3 focused paragraphs or clean dashed bullet points).
-- NEVER hallucinate capabilities outside web software, SaaS platforms, and embedded hardware/robotics.
-- MANDATORY CLOSING DIRECTIVE: At the end of EVERY response, explicitly invite the user to contact the Steel & Stack team directly at contact@steelandstack.com or visit the contact section on the website to scope their project with our senior engineers.`;
+import { CORTEX_SYSTEM_PROMPT, CORTEX_CONTACT_LINE } from './_cortexPrompt';
 
 const CANDIDATE_MODELS = [
   'qwen/qwen3.8-27b',
@@ -94,10 +57,10 @@ export default async function handler(req: any, res: any) {
           body: JSON.stringify({
             model,
             messages: [
-              { role: 'system', content: SYSTEM_PROMPT },
+              { role: 'system', content: CORTEX_SYSTEM_PROMPT },
               ...recentMessages,
             ],
-            temperature: 0.6,
+            temperature: 0.4,
             max_tokens: 500,
           }),
         });
@@ -119,9 +82,10 @@ export default async function handler(req: any, res: any) {
       return res.status(502).json({ error: lastError || 'All AI models failed to return a response' });
     }
 
-    // Ensure senior engineer contact directive is included
-    if (!reply.toLowerCase().includes('contact@steelandstack.com') && !reply.toLowerCase().includes('contact section')) {
-      reply += `\n\nFor direct consulting with our senior engineers, feel free to contact us at contact@steelandstack.com or via the contact section on our website!`;
+    // Make sure the visitor always has a way to reach the team
+    const lower = reply.toLowerCase();
+    if (!lower.includes('contact@steelandstack.com') && !lower.includes('contact form') && !lower.includes('contact section')) {
+      reply += `\n\n${CORTEX_CONTACT_LINE}`;
     }
 
     return res.status(200).json({ reply });

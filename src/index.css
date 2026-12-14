@@ -8,44 +8,120 @@
     scroll-padding-top: 5rem;
   }
 
+  /* `clip` (not `hidden`) so <body> doesn't become its own scroll container:
+     with `hidden`, window scroll events never fire and scroll-linked effects stall */
   html, body {
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
-    background-color: #FAFAFC;
+    background-color: #F3F2EF;
     color: #0F172A;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
     transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   html.dark body {
-    background-color: #090D16;
+    background-color: #070B14;
     color: #F8FAFC;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
   }
 }
 
-/* Subtle architectural light grid */
-.bg-light-grid {
-  background-size: 32px 32px;
-  background-image: 
-    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+/* Animatable angle for rotating gradient borders */
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
 }
 
-html.dark .bg-light-grid {
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+/* Architectural grid. Uses `.dark` (not `html.dark`) so forced-dark bands pick it up too */
+.bg-light-grid {
+  background-size: 32px 32px;
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+}
+
+.dark .bg-light-grid,
+.dark.bg-light-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+}
+
+/* Grid that fades out toward the edges */
+.bg-grid-fade {
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
 }
 
 .bg-orange-subtle-glow {
   background: radial-gradient(circle at 50% 30%, rgba(249, 115, 22, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
 }
 
-html.dark .bg-orange-subtle-glow {
+.dark .bg-orange-subtle-glow {
   background: radial-gradient(circle at 50% 30%, rgba(249, 115, 22, 0.16) 0%, rgba(9, 13, 22, 0) 70%);
+}
+
+/* Deep charcoal band with warm orange light leaks */
+.bg-ink {
+  background-color: #070B14;
+  background-image:
+    radial-gradient(60% 50% at 15% 0%, rgba(234, 88, 12, 0.16) 0%, transparent 70%),
+    radial-gradient(50% 45% at 90% 100%, rgba(249, 115, 22, 0.10) 0%, transparent 70%);
+}
+
+/* Film grain to remove the flat "digital white" feel */
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  z-index: 1;
+}
+
+/* Rotating orange gradient border (wrap content in an inner element with its own background) */
+.border-glow {
+  position: relative;
+  background: conic-gradient(from var(--angle), transparent 0deg, #F97316 60deg, #FDBA74 90deg, transparent 150deg, transparent 360deg);
+  animation: border-spin 6s linear infinite;
+}
+
+@keyframes border-spin {
+  to { --angle: 360deg; }
+}
+
+/* Orange text gradient */
+.text-gradient-orange {
+  background-image: linear-gradient(100deg, #C2410C 0%, #EA580C 40%, #F59E0B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .text-gradient-orange {
+  background-image: linear-gradient(100deg, #FB923C 0%, #F97316 45%, #FBBF24 100%);
+}
+
+/* Animated underline for links */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.link-underline:hover {
+  background-size: 100% 1px;
 }
 
 /* Clean custom scrollbar */
@@ -53,7 +129,7 @@ html.dark .bg-orange-subtle-glow {
   width: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #F1F5F9;
+  background: #ECEBE7;
 }
 ::-webkit-scrollbar-thumb {
   background: #CBD5E1;
@@ -73,7 +149,7 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   background: #EA580C;
 }
 
-/* Continuous Logo Marquee Animation - Never stops on hover per user requirement */
+/* Continuous logo marquee */
 @keyframes marquee {
   0% {
     transform: translateX(0%);
@@ -86,11 +162,17 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 28s linear infinite !important;
-  animation-play-state: running !important;
+  animation: marquee 70s linear infinite;
 }
 
-.animate-marquee:hover,
-.animate-marquee-hover-pause:hover .animate-marquee {
-  animation-play-state: running !important;
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .border-glow {
+    animation: none;
+  }
 }

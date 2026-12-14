@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { Layout } from './components/layout/Layout';
 import { Home } from './pages/Home';
 import { Contact } from './pages/Contact';
@@ -14,6 +15,7 @@ import { ThemeProvider } from './context/ThemeContext';
 export const App: React.FC = () => {
   return (
     <ThemeProvider>
+      <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Layout />}>
@@ -28,6 +30,7 @@ export const App: React.FC = () => {
           </Route>
         </Routes>
       </BrowserRouter>
+      </MotionConfig>
     </ThemeProvider>
   );
 };

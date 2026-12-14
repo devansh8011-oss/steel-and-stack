@@ -2,7 +2,7 @@ import React from 'react';
 
 interface SectionProps {
   id?: string;
-  variant?: 'white' | 'slate' | 'subtle-grid' | 'orange-glow' | 'dark-band';
+  variant?: 'white' | 'slate' | 'subtle-grid' | 'orange-glow' | 'dark-band' | 'ink';
   spacing?: 'compact' | 'normal' | 'tight';
   containerSize?: 'sm' | 'md' | 'lg' | 'full';
   className?: string;
@@ -26,17 +26,19 @@ export const Section: React.FC<SectionProps> = ({
   borderBottom = false,
 }) => {
   const variantStyles = {
-    white: 'bg-white/70 dark:bg-[#090D16]/75 backdrop-blur-[2px] text-slate-900 dark:text-slate-100',
-    slate: 'bg-slate-50/75 dark:bg-[#0C111D]/80 backdrop-blur-[2px] text-slate-900 dark:text-slate-100',
-    'subtle-grid': 'bg-white/60 dark:bg-[#090D16]/65 backdrop-blur-[2px] bg-light-grid text-slate-900 dark:text-slate-100',
-    'orange-glow': 'bg-white/70 dark:bg-[#090D16]/75 backdrop-blur-[2px] bg-orange-subtle-glow text-slate-900 dark:text-slate-100',
-    'dark-band': 'bg-slate-950/90 backdrop-blur-[2px] text-white',
+    white: 'bg-[#FBFAF8] dark:bg-[#090D16] text-slate-900 dark:text-slate-100',
+    slate: 'bg-[#F3F2EF] dark:bg-[#0C111D] text-slate-900 dark:text-slate-100',
+    'subtle-grid': 'bg-[#FBFAF8] dark:bg-[#090D16] bg-light-grid text-slate-900 dark:text-slate-100',
+    'orange-glow': 'bg-[#FBFAF8] dark:bg-[#090D16] bg-orange-subtle-glow text-slate-900 dark:text-slate-100',
+    'dark-band': 'bg-slate-950 text-white',
+    // Forced-dark band in both themes: the `dark` class turns on every `dark:` utility inside it
+    ink: 'dark bg-ink grain text-slate-100 overflow-hidden',
   };
 
   const spacingStyles = {
-    tight: 'py-8 md:py-12',
-    compact: 'py-12 md:py-16',
-    normal: 'py-16 md:py-24',
+    tight: 'py-10 md:py-14',
+    compact: 'py-14 md:py-20',
+    normal: 'py-20 md:py-32',
   };
 
   const containerWidths = {

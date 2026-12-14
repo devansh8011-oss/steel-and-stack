@@ -65,25 +65,44 @@ export const SplitWords: React.FC<{
   delay?: number;
   highlight?: string[];
   highlightClassName?: string;
-}> = ({ text, className = '', delay = 0, highlight = [], highlightClassName = 'text-gradient-orange' }) => {
+  /** Animate as soon as it mounts (for above-the-fold headings) instead of waiting to scroll into view. */
+  immediate?: boolean;
+  /** Slide words up out of a clipping mask (default), or simply fade them up with no clipping. */
+  mask?: boolean;
+}> = ({
+  text,
+  className = '',
+  delay = 0,
+  highlight = [],
+  highlightClassName = 'text-gradient-orange',
+  immediate = false,
+  mask = true,
+}) => {
   const words = text.split(' ');
+  const trigger = immediate ? { animate: 'show' } : { whileInView: 'show', viewport: { once: true } };
+  const variants = mask
+    ? { hidden: { y: '110%' }, show: { y: '0%', transition: { duration: 0.9, ease: EASE } } }
+    : {
+        hidden: { y: '0.3em', opacity: 0 },
+        show: { y: '0em', opacity: 1, transition: { duration: 0.7, ease: EASE } },
+      };
   return (
     <motion.span
       className={className}
       initial="hidden"
-      whileInView="show"
-      viewport={{ once: true }}
-      transition={{ staggerChildren: 0.06, delayChildren: delay }}
+      {...trigger}
+      transition={{ staggerChildren: mask ? 0.06 : 0.08, delayChildren: delay }}
       aria-label={text}
     >
       {words.map((word, i) => (
-        <span key={i} className="inline-block overflow-hidden align-bottom pb-[0.16em] -mb-[0.16em]" aria-hidden="true">
+        <span
+          key={i}
+          className={mask ? 'inline-block overflow-hidden align-bottom pb-[0.16em] -mb-[0.16em]' : 'inline-block'}
+          aria-hidden="true"
+        >
           <motion.span
-            className={`inline-block ${highlight.includes(word) ? highlightClassName : ''}`}
-            variants={{
-              hidden: { y: '110%' },
-              show: { y: '0%', transition: { duration: 0.9, ease: EASE } },
-            }}
+            className={`inline-block will-change-transform ${highlight.includes(word) ? highlightClassName : ''}`}
+            variants={variants}
           >
             {word}
             {i < words.length - 1 ? ' ' : ''}
